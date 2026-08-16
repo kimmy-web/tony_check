@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Kids Academy - Vocabulary & Grammar</title>
+<style>
+:root{
+ --primary:#6c5ce7;--primary-light:#a29bfe;--primary-bg:#f3f0ff;
+ --secondary:#00cec9;--success:#2ecc71;--success-light:#d4f8e3;
+ --danger:#ff7675;--danger-light:#ffeaea;--warning:#f1c40f;
+ --bg:#f7f9fc;--text:#2d3436;--muted:#636e72;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+ font-family:Nunito,Arial,sans-serif;background:linear-gradient(135deg,#f5f7fa,#e4ecf7);
+ min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px;color:var(--text)
+}
+button{font:inherit}
+.container{
+ width:100%;max-width:760px;background:#fff;border-radius:26px;padding:24px;
+ box-shadow:0 15px 35px rgba(108,92,231,.14);position:relative;overflow:hidden
+}
+#confetti-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+header{text-align:center;margin-bottom:20px}
+.logo-text{font-size:27px;font-weight:900;color:var(--primary);text-shadow:2px 2px #eee}
+.logo-sub{font-size:13px;color:var(--secondary);font-weight:800;letter-spacing:1px;margin-top:3px}
+.screen{animation:fade .35s ease}
+.hidden{display:none!important}
+.welcome{
+ background:var(--primary-bg);border:2px dashed var(--primary-light);border-radius:20px;
+ padding:22px;text-align:center;margin-bottom:18px
+}
+.welcome h2{color:var(--primary);margin-bottom:8px}
+.welcome p{line-height:1.55;color:var(--muted)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.menu-btn{
+ border:3px solid #e4ecf7;background:#fff;border-radius:20px;padding:22px;cursor:pointer;
+ text-align:center;transition:.25s;box-shadow:0 5px 10px rgba(0,0,0,.03)
+}
+.menu-btn:hover{transform:translateY(-5px);border-color:var(--primary-light)}
+.menu-icon{font-size:52px;margin-bottom:8px}
+.menu-btn h3{font-size:19px}.menu-btn p{font-size:13px;color:var(--muted);margin-top:6px}
+.hud{
+ display:flex;align-items:center;justify-content:space-between;background:var(--bg);
+ padding:10px 14px;border-radius:13px;margin-bottom:12px;font-weight:800
+}
+.home{border:0;background:transparent;font-size:20px;cursor:pointer}
+.progress{height:10px;background:#e4ecf7;border-radius:10px;overflow:hidden;margin-bottom:20px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:.35s}
+.tag{display:inline-block;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:900}
+.normal{background:#e3fafc;color:#087f8c}.review{background:#fff9db;color:#e67700;animation:pulse 1.4s infinite}
+.card{text-align:center}
+.meaning{
+ font-size:30px;font-weight:900;color:var(--primary);margin:8px 0 5px
+}
+.vocab-meta{font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:15px}
+.vocab-meta b{color:#495057}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;min-height:55px;margin:15px 0 22px}
+.slot{
+ width:42px;height:47px;border-bottom:3px solid #ced6e0;display:flex;align-items:center;
+ justify-content:center;font-size:23px;font-weight:900;color:var(--primary);cursor:pointer
+}
+.slot.filled{border:2px solid var(--primary-light);border-radius:10px;background:var(--primary-bg);animation:pop .15s}
+.pool{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:9px;background:var(--bg);
+ padding:16px;border-radius:16px;border:2px dashed #dfe4ea;margin-bottom:18px
+}
+.tile{
+ width:44px;height:44px;background:#fff;border:2px solid #ced6e0;border-radius:11px;
+ display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;
+ cursor:pointer;box-shadow:0 4px #ced6e0
+}
+.tile:active{transform:translateY(3px);box-shadow:0 1px #ced6e0}
+.tile.used{opacity:.2;pointer-events:none;box-shadow:none}
+.controls{display:flex;gap:10px;margin-top:16px}
+.btn{
+ flex:1;border:0;border-radius:15px;padding:13px 16px;font-weight:900;cursor:pointer;
+ box-shadow:0 4px rgba(0,0,0,.14);transition:.2s
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px rgba(0,0,0,.14)}
+.primary{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff}
+.secondary{background:#f1f2f6;color:#57606f}
+.success{background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff}
+.sound{background:var(--primary);color:#fff;border:0;border-radius:50px;padding:9px 17px;font-weight:800;cursor:pointer}
+.feedback{margin-top:18px;padding:16px;border-radius:16px;text-align:center;animation:up .3s}
+.feedback.good{background:var(--success-light);border:2px solid var(--success);color:#1b5e20}
+.feedback.bad{background:var(--danger-light);border:2px solid var(--danger);color:#b71c1c}
+.feedback h3{margin-bottom:6px}
+.feedback p{margin-bottom:10px;line-height:1.5}
+.grammar-box{
+ background:var(--primary-bg);border:2px solid #ebdfff;border-radius:20px;padding:24px;margin-bottom:18px
+}
+.grammar-section{font-size:12px;font-weight:900;color:#f08c00;margin-bottom:9px}
+.grammar-sentence{font-size:22px;font-weight:900;line-height:1.55}
+.blank{color:var(--primary);border-bottom:3px dashed var(--primary);padding:0 10px}
+.translation{font-size:14px;color:var(--muted);margin-top:10px;font-weight:700}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option{
+ background:#fff;border:3px solid #e4ecf7;border-radius:16px;padding:14px;
+ display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;cursor:pointer;transition:.2s
+}
+.option:hover{transform:translateY(-3px);border-color:var(--primary-light)}
+.badge{
+ width:32px;height:32px;border-radius:50%;background:#f1f2f6;display:flex;align-items:center;justify-content:center;flex:none
+}
+.option.correct{background:var(--success-light);border-color:var(--success);color:#1b5e20}
+.option.correct .badge{background:var(--success);color:#fff}
+.option.wrong{background:var(--danger-light);border-color:var(--danger);color:#b71c1c}
+.option.wrong .badge{background:var(--danger);color:#fff}
+.option.disabled{pointer-events:none}
+.review-page h2{text-align:center;color:var(--primary);margin-bottom:8px}
+.review-intro{text-align:center;color:var(--muted);line-height:1.5;margin-bottom:18px}
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.tip{
+ padding:18px;border-radius:18px;border:2px solid #eee;background:#fff;box-shadow:0 5px 12px rgba(0,0,0,.04)
+}
+.tip.grammar{background:#f3f0ff;border-color:#d8d0ff}
+.tip.wh{background:#eafcfc;border-color:#b9eeee}
+.tip h3{margin-bottom:10px;color:var(--primary)}
+.tip p,.tip li{font-size:14px;line-height:1.55;color:#495057;margin-bottom:7px}
+.tip ul{padding-left:19px}
+.highlight{background:#fff;padding:9px;border-radius:10px;margin:7px 0;color:#495057;font-size:13px}
+.review-actions{margin-top:20px;display:flex;gap:12px}
+.victory{text-align:center;padding:18px}
+.trophy{font-size:82px;animation:bounce 1s}
+.victory h2{font-size:30px;color:var(--primary);margin:10px}
+.stats{background:var(--bg);border:2px dashed var(--primary-light);border-radius:16px;padding:18px;margin:20px 0}
+.stat{display:flex;justify-content:space-between;padding:7px 0;font-weight:800}
+.stat span:last-child{color:var(--primary)}
+.modal{
+ position:fixed;inset:0;background:rgba(47,53,66,.72);backdrop-filter:blur(4px);
+ display:none;align-items:center;justify-content:center;padding:20px;z-index:50
+}
+.modal-box{background:#fff;border-radius:24px;padding:28px;max-width:450px;text-align:center;border:5px solid var(--warning)}
+.modal-icon{font-size:60px;animation:pulse 1.3s infinite}
+.modal h3{margin:10px 0}.modal p{color:var(--muted);line-height:1.5;margin-bottom:18px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes bounce{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@media(max-width:600px){
+ .menu,.tips,.options{grid-template-columns:1fr}
+ .container{padding:17px}
+ .meaning{font-size:25px}
+ .grammar-sentence{font-size:19px}
+ .controls,.review-actions{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+ <div class="logo-text">✨ English Kids Academy 🚀</div>
+ <div class="logo-sub">HỌC TỪ VỰNG & NGỮ PHÁP DIỆU KỲ</div>
+</header>
+
+<!-- HOME -->
+<section id="home" class="screen">
+ <div class="welcome">
+  <h2>Xin chào, Nhà Thông Thái Nhỏ! 👋</h2>
+  <p>Học từ vựng bằng cách ghép chữ, sau đó luyện ngữ pháp bằng trắc nghiệm. Những câu làm sai sẽ được đưa trở lại ở cuối lượt để bé nhớ thật lâu.</p>
+ </div>
+ <div class="menu">
+  <button class="menu-btn" onclick="startVocab()">
+   <div class="menu-icon">📚</div><h3>1. Học Từ Vựng</h3>
+   <p>Địa điểm, động vật, đồ ăn, thể thao...</p>
+  </button>
+  <button class="menu-btn" onclick="showGrammarReview()">
+   <div class="menu-icon">🧠</div><h3>2. Luyện Ngữ Pháp</h3>
+   <p>Ôn kiến thức trước → làm bài tập</p>
+  </button>
+ </div>
+</section>
+
+<!-- VOCAB GAME -->
+<section id="vocabGame" class="screen hidden">
+ <div class="hud">
+  <div><button class="home" onclick="goHome()">🏠</button> 🍎 Học Từ Vựng</div>
+  <span id="vocabTag" class="tag normal">Lượt chơi chính</span>
+  <div>⭐ <span id="vocabScore">0</span></div>
+ </div>
+ <div class="progress"><div id="vocabProgress" class="progress-fill"></div></div>
+ <div class="card">
+  <span id="vocabCategory" class="tag normal">TỪ VỰNG</span>
+  <div id="meaning" class="meaning"></div>
+  <div id="vocabMeta" class="vocab-meta"></div>
+  <div id="slots" class="slots"></div>
+  <div id="pool" class="pool"></div>
+ </div>
+ <div class="controls">
+  <button class="btn secondary" onclick="clearInput()">Xóa hết 🧹</button>
+  <button class="btn secondary" id="hintBtn" onclick="useHint()">Gợi ý 💡</button>
+  <button class="btn primary" onclick="submitVocab()">Kiểm tra 🚀</button>
+ </div>
+ <div id="vocabFeedback"></div>
+</section>
+
+<!-- GRAMMAR REVIEW -->
+<section id="grammarReview" class="screen hidden">
+ <div class="review-page">
+  <h2>💡 GÓC HỌC TẬP THÔNG MINH</h2>
+  <p class="review-intro">Hãy xem mẹo ghi nhớ trước khi bước vào bài tập nhé! Khi hiểu quy tắc, bé sẽ làm bài nhanh và chính xác hơn.</p>
+  <div class="tips">
+   <div class="tip grammar">
+    <h3>Hiểu Khi Nào Dùng Do/Does Hoặc To Be?</h3>
+    <p>🌟 <strong>Dùng Do / Does:</strong> Khi trong câu có động từ chỉ hành động <i>(play, eat, go, like...)</i>.</p>
+    <ul>
+     <li><strong>Do</strong> đi với: I, you, we, they, danh từ số nhiều.</li>
+     <li><strong>Does</strong> đi với: he, she, it, danh từ số ít.</li>
+    </ul>
+    <p>🌟 <strong>Dùng Is / Am / Are:</strong> Khi không có hành động, chỉ có tính từ <i>(happy, tall)</i>, danh từ <i>(doctor)</i> hoặc nơi chốn <i>(at home)</i>.</p>
+    <ul>
+     <li><strong>Am</strong> đi với: I.</li>
+     <li><strong>Is</strong> đi với: he, she, it, danh từ số ít.</li>
+     <li><strong>Are</strong> đi với: you, we, they, danh từ số nhiều.</li>
+    </ul>
+   </div>
+   <div class="tip wh">
+    <h3>Mẹo Chọn Từ Để Hỏi (Wh- Words)</h3>
+    <p>❓ <strong>What (Cái gì?):</strong> Hỏi về đồ vật, con vật, hành động.</p>
+    <div class="highlight">👉 Mẹo: Câu trả lời thường có tên một món đồ (toy, apple, book...).</div>
+    <p>❓ <strong>Where (Ở đâu?):</strong> Hỏi về nơi chốn, địa điểm.</p>
+    <div class="highlight">👉 Mẹo: Câu trả lời thường có từ chỉ vị trí (in, on, at, school, park...).</div>
+    <p>❓ <strong>Why (Tại sao?):</strong> Hỏi về nguyên nhân, lý do.</p>
+    <div class="highlight">👉 Mẹo: Câu trả lời rất thường bắt đầu bằng <b>Because</b> (Bởi vì).</div>
+   </div>
+  </div>
+  <div class="review-actions">
+   <button class="btn secondary" onclick="goHome()">🏠 Trang chủ</button>
+   <button class="btn primary" onclick="startGrammar()">🚀 Đã hiểu, bắt đầu bài tập</button>
+  </div>
+ </div>
+</section>
+
+<!-- GRAMMAR GAME -->
+<section id="grammarGame" class="screen hidden">
+ <div class="hud">
+  <div><button class="home" onclick="goHome()">🏠</button> ✍️ Luyện Ngữ Pháp</div>
+  <span id="grammarTag" class="tag normal">Lượt chơi chính</span>
+  <div>⭐ <span id="grammarScore">0</span></div>
+ </div>
+ <div class="progress"><div id="grammarProgress" class="progress-fill"></div></div>
+ <div class="grammar-box">
+  <div id="grammarSection" class="grammar-section"></div>
+  <div id="sentence" class="grammar-sentence"></div>
+  <div id="translation" class="translation">💡 Hãy suy nghĩ về cấu trúc câu trước khi chọn đáp án nhé!</div>
+ </div>
+ <div id="options" class="options"></div>
+ <div id="grammarFeedback"></div>
+</section>
+
+<!-- VICTORY -->
+<section id="victory" class="screen hidden">
+ <div class="victory">
+  <div class="trophy">🏆</div>
+  <h2 id="victoryTitle">Cực Kỳ Xuất Sắc!</h2>
+  <p id="victoryDesc">Bạn đã hoàn thành bài học!</p>
+  <div class="stats">
+   <div class="stat"><span>Đúng ngay lần đầu:</span><span id="statFirst"></span></div>
+   <div class="stat"><span>Tổng số câu:</span><span id="statTotal"></span></div>
+   <div class="stat"><span>Số câu phải ôn lại:</span><span id="statReview"></span></div>
+   <div class="stat"><span>Độ chính xác lượt đầu:</span><span id="statAccuracy"></span></div>
+  </div>
+  <div class="review-actions">
+   <button class="btn secondary" onclick="goHome()">🏠 Trang chủ</button>
+   <button class="btn primary" onclick="restartCurrent()">🔄 Chơi lại</button>
+  </div>
+ </div>
+</section>
+</div>
+
+<!-- REVIEW MODAL -->
+<div id="modal" class="modal">
+ <div class="modal-box">
+  <div class="modal-icon">🔄</div>
+  <h3>Đến lúc ôn lại rồi!</h3>
+  <p>Bé đã hoàn thành lượt đầu. Bây giờ những câu trả lời sai sẽ xuất hiện lại để bé củng cố kiến thức.</p>
+  <button class="btn success" onclick="beginReview()">💪 Bắt đầu ôn tập</button>
+ </div>
+</div>
+
+<script>
+/* =========================
+   VOCABULARY DATABASE
+========================= */
+const vocab = [
+ {word:"city",ipa:"/ˈsɪti/",type:"(n)",meaning:"thành phố",category:"🌆 ĐỊA ĐIỂM"},
+ {word:"class",ipa:"/klɑːs/",type:"(n)",meaning:"lớp học",category:"🏫 TRƯỜNG HỌC"},
+ {word:"countryside",ipa:"/ˈkʌntrisaɪd/",type:"(n)",meaning:"vùng nông thôn",category:"🌾 ĐỊA ĐIỂM"},
+ {word:"dolphin",ipa:"/ˈdɒlfɪn/",type:"(n)",meaning:"cá heo",category:"🐬 ĐỘNG VẬT"},
+ {word:"pink",ipa:"/pɪŋk/",type:"(n/adj)",meaning:"màu hồng / có màu hồng",category:"🎨 MÀU SẮC"},
+ {word:"animal",ipa:"/ˈænɪml/",type:"(n)",meaning:"động vật",category:"🐾 ĐỘNG VẬT"},
+ {word:"sandwich",ipa:"/ˈsænwɪtʃ/",type:"(n)",meaning:"bánh kẹp",category:"🥪 ĐỒ ĂN"},
+ {word:"table tennis",ipa:"/ˈteɪbl tɛnɪs/",type:"(n)",meaning:"bóng bàn",category:"🏓 THỂ THAO"},
+ {word:"panda",ipa:"/ˈpændə/",type:"(n)",meaning:"gấu trúc",category:"🐼 ĐỘNG VẬT"},
+ {word:"introduce",ipa:"/ˌɪntrəˈdjuːs/",type:"(v)",meaning:"giới thiệu",category:"💬 GIAO TIẾP"},
+ {word:"town",ipa:"/taʊn/",type:"(n)",meaning:"thị trấn",category:"🏘️ ĐỊA ĐIỂM"},
+ {word:"village",ipa:"/ˈvɪlɪdʒ/",type:"(n)",meaning:"ngôi làng",category:"🏡 ĐỊA ĐIỂM"},
+ {word:"football / soccer",ipa:"/ˈfʊtbɔːl/ | /ˈsɒkə/",type:"(n)",meaning:"bóng đá",category:"⚽ THỂ THAO"},
+ {word:"basketball",ipa:"/ˈbɑːskɪtbɔːl/",type:"(n)",meaning:"bóng rổ",category:"🏀 THỂ THAO"},
+ {word:"volleyball",ipa:"/ˈvɒlibɔːl/",type:"(n)",meaning:"bóng chuyền",category:"🏐 THỂ THAO"},
+ {word:"badminton",ipa:"/ˈbædmɪntən/",type:"(n)",meaning:"cầu lông",category:"🏸 THỂ THAO"},
+ {word:"tennis",ipa:"/ˈtɛnɪs/",type:"(n)",meaning:"quần vợt",category:"🎾 THỂ THAO"},
+ {word:"baseball",ipa:"/ˈbeɪsbɔːl/",type:"(n)",meaning:"bóng chày",category:"⚾ THỂ THAO"},
+ {word:"swimming",ipa:"/ˈswɪmɪŋ/",type:"(n)",meaning:"môn bơi lội",category:"🏊 THỂ THAO"},
+ {word:"running",ipa:"/ˈrʌnɪŋ/",type:"(n)",meaning:"môn chạy bộ",category:"🏃 THỂ THAO"},
+ {word:"cycling",ipa:"/ˈsaɪklɪŋ/",type:"(n)",meaning:"môn đạp xe",category:"🚴 THỂ THAO"},
+ {word:"skating",ipa:"/ˈskeɪtɪŋ/",type:"(n)",meaning:"trượt băng / trượt patin",category:"⛸️ THỂ THAO"},
+ {word:"skiing",ipa:"/ˈskiːɪŋ/",type:"(n)",meaning:"trượt tuyết",category:"⛷️ THỂ THAO"},
+ {word:"myself",ipa:"/maɪˈself/",type:"(pron)",meaning:"bản thân tôi",category:"👤 ĐẠI TỪ"},
+ {word:"yourself",ipa:"/jɔːˈself/",type:"(pron)",meaning:"bản thân bạn",category:"👤 ĐẠI TỪ"},
+ {word:"tell",ipa:"/tel/",type:"(v)",meaning:"kể, bảo",category:"💬 ĐỘNG TỪ"},
+ {word:"about",ipa:"/əˈbaʊt/",type:"(prep)",meaning:"về",category:"💬 TỪ VỰNG"},
+ {word:"fun",ipa:"/fʌn/",type:"(n/adj)",meaning:"niềm vui, vui vẻ",category:"😊 CẢM XÚC"},
+ {word:"full",ipa:"/fʊl/",type:"(adj)",meaning:"đầy, đầy đủ",category:"📖 TÍNH TỪ"},
+ {word:"grade",ipa:"/ɡreɪd/",type:"(n)",meaning:"khối lớp, điểm số",category:"🏫 TRƯỜNG HỌC"},
+ {word:"birthday",ipa:"/ˈbɜːθdeɪ/",type:"(n)",meaning:"ngày sinh nhật",category:"🎂 SỰ KIỆN"},
+ {word:"mountain",ipa:"/ˈmaʊntɪn/",type:"(n)",meaning:"ngọn núi",category:"🏔️ THIÊN NHIÊN"},
+ {word:"where",ipa:"/weə(r)/",type:"(adv)",meaning:"ở đâu",category:"❓ TỪ ĐỂ HỎI"},
+ {word:"was",ipa:"/wɒz/",type:"(v)",meaning:"thì, là, ở (to-be số ít ở quá khứ đơn)",category:"⏳ TO-BE"},
+ {word:"were",ipa:"/wɜː(r)/",type:"(v)",meaning:"thì, là, ở (to-be số nhiều ở quá khứ đơn)",category:"⏳ TO-BE"},
+ {word:"sports centre",ipa:"/ˈspɔːts sentə(r)/",type:"(n)",meaning:"trung tâm thể thao",category:"🏟️ THỂ THAO"},
+ {word:"giraffe",ipa:"/dʒəˈrɑːf/",type:"(n)",meaning:"con hươu cao cổ",category:"🦒 ĐỘNG VẬT"},
+ {word:"behind",ipa:"/bɪˈhaɪnd/",type:"(prep)",meaning:"ở phía sau",category:"📍 VỊ TRÍ"},
+ {word:"Japan",ipa:"/dʒəˈpæn/",type:"(n)",meaning:"nước Nhật Bản",category:"🌏 QUỐC GIA"},
+ {word:"England",ipa:"/ˈɪŋɡlənd/",type:"(n)",meaning:"nước Anh",category:"🌍 QUỐC GIA"},
+ {word:"a little bit",ipa:"/ə ˈlɪtl bɪt/",type:"(phrase)",meaning:"một chút, một ít",category:"💬 CỤM TỪ"},
+ {word:"fish and chips",ipa:"/ˌfɪʃ ən ˈtʃɪps/",type:"(n)",meaning:"cá và khoai tây chiên (món ăn Anh)",category:"🍟 ĐỒ ĂN"},
+ {word:"a big fan of",ipa:"/ə bɪɡ fæn ɒv/",type:"(phrase)",meaning:"người hâm mộ cuồng nhiệt của... (really love)",category:"❤️ CỤM TỪ"},
+ {word:"really",ipa:"/ˈrɪəli/",type:"(adv)",meaning:"thật sự, rất",category:"✨ TRẠNG TỪ"},
+ {word:"pets",ipa:"/pets/",type:"(n)",meaning:"thú cưng (số nhiều)",category:"🐾 ĐỘNG VẬT"},
+ {word:"kitten",ipa:"/ˈkɪtn/",type:"(n)",meaning:"mèo con",category:"🐱 ĐỘNG VẬT"},
+ {word:"house",ipa:"/haʊs/",type:"(n)",meaning:"ngôi nhà",category:"🏠 ĐỊA ĐIỂM"},
+ {word:"noodles",ipa:"/ˈnuːdlz/",type:"(n)",meaning:"mì, bún, phở (số nhiều)",category:"🍜 ĐỒ ĂN"}
+];
+
+/* =========================
+   GRAMMAR DATABASE
+========================= */
+const grammar = [
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ is this? → It is a ball (quả bóng).",options:["Where","What","Why"],answer:"What",hint:"Dùng What để hỏi cái gì/vật gì."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ is the dog (con chó)? → On the bed (Trên giường).",options:["What","Why","Where"],answer:"Where",hint:"Dùng Where để hỏi vị trí/ở đâu."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ are you sad? → Because I lost my pen.",options:["Why","Where","What"],answer:"Why",hint:"Why hỏi lý do; câu trả lời thường có Because."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ is that? → It is a cat (con mèo).",options:["Where","What","Why"],answer:"What",hint:"Dùng What để hỏi cái gì/con gì."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ is my toy (đồ chơi)? → In the box (Trong hộp).",options:["Why","Where","What"],answer:"Where",hint:"Dùng Where để hỏi vị trí."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ is this? → It is milk.",options:["What","Where","Why"],answer:"What",hint:"Dùng What để hỏi cái gì."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ is the fish? → In the water.",options:["What","Where","Why"],answer:"Where",hint:"Dùng Where để hỏi vị trí."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ are you happy? → Because I have a cake.",options:["What","Where","Why"],answer:"Why",hint:"Why hỏi lý do khi câu trả lời có Because."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ is my hat? → On the table.",options:["What","Where","Why"],answer:"Where",hint:"Dùng Where để hỏi vị trí."},
+ {section:"PART 1: MULTIPLE CHOICE",text:"________ do you cry? → Because I am hot.",options:["What","Where","Why"],answer:"Why",hint:"Dùng Why để hỏi tại sao."},
+
+ {section:"PART 2: GRAMMAR PRACTICE",text:"________ you like apples?",options:["Do","Does","Is","Am","Are"],answer:"Do",hint:"You đi với Do khi có động từ hành động like."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"________ she a smart student?",options:["Do","Does","Is","Am","Are"],answer:"Is",hint:"She số ít và theo sau là danh từ, dùng Is."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"________ they playing football now?",options:["Do","Does","Is","Am","Are"],answer:"Are",hint:"Hiện tại tiếp diễn: they + are + V-ing."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"________ he live in Ha Noi?",options:["Do","Does","Is","Am","Are"],answer:"Does",hint:"He số ít + động từ hành động live → Does."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"________ your mother happy?",options:["Do","Does","Is","Am","Are"],answer:"Is",hint:"Happy là tính từ, your mother số ít → Is."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"________ cats like fish?",options:["Do","Does","Is","Am","Are"],answer:"Do",hint:"Cats là danh từ số nhiều + động từ like → Do."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"________ I your best friend?",options:["Do","Does","Is","Am","Are"],answer:"Am",hint:"I luôn đi với Am trong câu hỏi To Be."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"________ Hung play the piano?",options:["Do","Does","Is","Am","Are"],answer:"Does",hint:"Hung là tên riêng số ít + động từ play → Does."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"Choose the correct word: (Do / Are) you a primary school student?",options:["Do","Are"],answer:"Are",hint:"A primary school student là danh từ; you + Are."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"Choose the correct word: (Does / Is) your dog brown and white?",options:["Does","Is"],answer:"Is",hint:"Brown and white là tính từ/màu sắc; dog số ít → Is."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"Choose the correct word: (Do / Does) your sister speak English?",options:["Do","Does"],answer:"Does",hint:"Your sister số ít + động từ speak → Does."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"Choose the correct word: (Is / Are) they at the park?",options:["Is","Are"],answer:"Are",hint:"They số nhiều và at the park chỉ nơi chốn → Are."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"Choose the correct word: (Do / Does) you go to school by bike?",options:["Do","Does"],answer:"Do",hint:"You luôn đi với Do khi có động từ hành động."},
+ {section:"PART 2: GRAMMAR PRACTICE",text:"Choose the correct word: (Is / Does) he like eating ice cream?",options:["Is","Does"],answer:"Does",hint:"Like là động từ hành động; he số ít → Does."}
+];
+
+/* =========================
+   STATE
+========================= */
+let mode="",pool=[],review=[],index=0,firstCorrect=0,totalFirst=0,score=0,reviewPhase=false;
+let vocabInput=[],vocabTiles=[],currentVocab=null;
+
+function shuffle(a){
+ let x=[...a];
+ for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}
+ return x;
+}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden")}
+function goHome(){
+ speechSynthesis?.cancel();document.getElementById("modal").style.display="none";show("home");
+}
+function startVocab(){
+ mode="vocab";pool=shuffle(vocab);review=[];index=0;score=0;firstCorrect=0;reviewPhase=false;totalFirst=pool.length;
+ show("vocabGame");document.getElementById("vocabScore").textContent=0;loadVocab();
+}
+function loadVocab(){
+ if(index>=pool.length){finishRound();return}
+ currentVocab=pool[index];
+ document.getElementById("vocabTag").textContent=reviewPhase?"Lượt ôn tập 🔄":"Lượt chơi chính";
+ document.getElementById("vocabTag").className="tag "+(reviewPhase?"review":"normal");
+ document.getElementById("vocabCategory").textContent=currentVocab.category;
+ document.getElementById("meaning").textContent=currentVocab.meaning;
+ document.getElementById("vocabMeta").innerHTML=`<b>${currentVocab.type}</b> &nbsp; • &nbsp; Phát âm: <b>${currentVocab.ipa}</b><br><button class="sound" onclick="speak(currentVocab.word)">🔊 Nghe từ</button>`;
+ const clean=currentVocab.word;
+ vocabInput=Array.from({length:clean.length},()=>null);
+ vocabTiles=shuffle(clean.split("").map((char,i)=>({id:i,char})));
+ document.getElementById("hintBtn").disabled=false;document.getElementById("hintBtn").textContent="Gợi ý 💡";
+ renderVocab();
+ updateVocabProgress();
+ document.getElementById("vocabFeedback").innerHTML="";
+}
+function renderVocab(){
+ const slots=document.getElementById("slots"),poolEl=document.getElementById("pool");
+ slots.innerHTML="";poolEl.innerHTML="";
+ vocabInput.forEach((item,i)=>{
+  const d=document.createElement("div");d.className="slot"+(item?" filled":"");d.textContent=item?item.char:"";
+  if(item)d.onclick=()=>{vocabInput[i]=null;renderVocab()};slots.appendChild(d);
+ });
+ vocabTiles.forEach(item=>{
+  const d=document.createElement("div");d.className="tile";d.textContent=item.char===" "?"␠":item.char;
+  if(vocabInput.some(x=>x&&x.id===item.id))d.classList.add("used");
+  else d.onclick=()=>{let p=vocabInput.indexOf(null);if(p>=0){vocabInput[p]=item;renderVocab()}};
+  poolEl.appendChild(d);
+ });
+}
+function clearInput(){vocabInput=Array.from({length:currentVocab.word.length},()=>null);renderVocab()}
+function useHint(){
+ let i=vocabInput.findIndex(x=>x===null);
+ if(i<0)return;
+ document.getElementById("hintBtn").textContent="💡 "+currentVocab.word[i];
+ document.getElementById("hintBtn").disabled=true;
+}
+function submitVocab(){
+ let typed=vocabInput.map(x=>x?x.char:"").join("");
+ if(typed.length<currentVocab.word.length){shake("slots");return}
+ const ok=typed.toLowerCase()===currentVocab.word.toLowerCase();
+ showVocabFeedback(ok);
+}
+function showVocabFeedback(ok){
+ const f=document.getElementById("vocabFeedback");
+ if(ok){
+  if(!reviewPhase)firstCorrect++;
+  score+=10;document.getElementById("vocabScore").textContent=score;
+  f.innerHTML=`<div class="feedback good"><h3>🎉 Chính xác! Tuyệt vời!</h3><p><strong>${currentVocab.word}</strong> — ${currentVocab.meaning}<br>${currentVocab.ipa}</p><button class="sound" onclick="speak(currentVocab.word)">🔊 Nghe lại</button><button class="btn success" style="margin-top:10px" onclick="nextVocab()">Tiếp tục ➡️</button></div>`;
+  speak(currentVocab.word);
+  launchConfetti();
+ }else{
+  if(!review.some(x=>x.word===currentVocab.word))review.push(currentVocab);
+  f.innerHTML=`<div class="feedback bad"><h3>💪 Chưa chính xác rồi!</h3><p>Đáp án đúng sẽ được ôn lại ở cuối lượt.</p></div>`;
+  setTimeout(nextVocab,1000);
+ }
+}
+function nextVocab(){index++;loadVocab()}
+function updateVocabProgress(){document.getElementById("vocabProgress").style.width=((index/pool.length)*100)+"%"}
+function finishRound(){
+ if(review.length){
+  document.getElementById("modal").style.display="flex";
+ }else finishGame("vocab");
+}
+function beginReview(){
+ document.getElementById("modal").style.display="none";pool=[...review];review=[];index=0;reviewPhase=true;loadVocab();
+}
+function showGrammarReview(){show("grammarReview")}
+function startGrammar(){
+ mode="grammar";pool=shuffle(grammar);review=[];index=0;score=0;firstCorrect=0;reviewPhase=false;totalFirst=pool.length;
+ show("grammarGame");document.getElementById("grammarScore").textContent=0;loadGrammar();
+}
+function loadGrammar(){
+ if(index>=pool.length){if(review.length){document.getElementById("modal").style.display="flex"}else finishGame("grammar");return}
+ const q=pool[index];
+ document.getElementById("grammarTag").textContent=reviewPhase?"Lượt ôn tập 🔄":"Lượt chơi chính";
+ document.getElementById("grammarTag").className="tag "+(reviewPhase?"review":"normal");
+ document.getElementById("grammarSection").textContent=q.section;
+ let safe=q.text.replace("________",'<span class="blank">____</span>');
+ document.getElementById("sentence").innerHTML=safe;
+ document.getElementById("translation").textContent="💡 Hãy suy nghĩ về cấu trúc câu trước khi chọn đáp án nhé!";
+ const box=document.getElementById("options");box.innerHTML="";
+ q.options.forEach((o,i)=>{
+  const d=document.createElement("div");d.className="option";
+  d.innerHTML=`<span class="badge">${String.fromCharCode(65+i)}</span><span>${o}</span>`;
+  d.onclick=()=>answerGrammar(o,d);box.appendChild(d);
+ });
+ document.getElementById("grammarFeedback").innerHTML="";
+ document.getElementById("grammarProgress").style.width=((index/pool.length)*100)+"%";
+}
+function answerGrammar(selected,card){
+ const q=pool[index],ok=selected.toLowerCase()===q.answer.toLowerCase();
+ document.querySelectorAll(".option").forEach(x=>x.classList.add("disabled"));
+ if(ok){
+  if(!reviewPhase)firstCorrect++;
+  score+=10;document.getElementById("grammarScore").textContent=score;
+  document.getElementById("sentence").innerHTML=q.text.replace("________",`<span class="blank" style="color:var(--success);border-color:var(--success)">${q.answer}</span>`);
+  const sentence=q.text.replace("________",q.answer);
+  document.getElementById("grammarFeedback").innerHTML=`<div class="feedback good"><h3>🎉 Chính xác!</h3><p>${sentence}</p><button class="sound" onclick="speak(sentence)">🔊 Nghe câu hoàn chỉnh</button><button class="btn success" style="margin-top:10px" onclick="nextGrammar()">Tiếp tục ➡️</button></div>`;
+  speak(sentence);launchConfetti();
+ }else{
+  card.classList.add("wrong");
+  document.querySelectorAll(".option").forEach(x=>{if(x.querySelector("span:last-child").textContent.toLowerCase()===q.answer.toLowerCase())x.classList.add("correct")});
+  if(!review.some(x=>x.text===q.text))review.push(q);
+  document.getElementById("grammarFeedback").innerHTML=`<div class="feedback bad"><h3>💪 Chưa chính xác rồi!</h3><p>Bé sẽ gặp lại câu này sau khi hoàn thành các câu còn lại.</p><div class="highlight">💡 ${q.hint}</div></div>`;
+  setTimeout(nextGrammar,1200);
+ }
+}
+function nextGrammar(){index++;loadGrammar()}
+function finishGame(which){
+ show("victory");launchConfetti();
+ const acc=Math.round(firstCorrect/totalFirst*100);
+ document.getElementById("statFirst").textContent=firstCorrect;
+ document.getElementById("statTotal").textContent=totalFirst;
+ document.getElementById("statReview").textContent=totalFirst-firstCorrect;
+ document.getElementById("statAccuracy").textContent=acc+"%";
+ document.getElementById("victoryTitle").textContent=acc===100?"🌟 Thiên Tài Tiếng Anh! 🌟":acc>=70?"🎉 Tuyệt Vời Quá Bé Ơi! 🎉":"💪 Nỗ Lực Rất Đáng Khen! 💪";
+ document.getElementById("victoryDesc").textContent=which==="grammar"?"Bé đã hoàn thành toàn bộ phần luyện ngữ pháp và ôn lại các câu sai!":"Bé đã hoàn thành toàn bộ phần từ vựng và ôn lại các từ chưa nhớ!";
+ playTone("complete");
+}
+function restartCurrent(){mode==="vocab"?startVocab():startGrammar()}
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="en-US";u.rate=.86;u.pitch=1;
+ const voices=speechSynthesis.getVoices();
+ const v=voices.find(x=>x.lang==="en-US")||voices.find(x=>x.lang.startsWith("en-"));
+ if(v)u.voice=v;speechSynthesis.speak(u);
+}
+function playTone(type){
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+  const notes=type==="complete"?[523,659,784,1047]:[523,659,784];
+  o.type="triangle";o.frequency.setValueAtTime(notes[0],c.currentTime);
+  notes.forEach((n,i)=>o.frequency.setValueAtTime(n,c.currentTime+i*.12));
+  g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.01,c.currentTime+.5);
+  o.start();o.stop(c.currentTime+.5);
+ }catch(e){}
+}
+function shake(id){const el=document.getElementById(id);el.animate([{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(-6px)"},{transform:"translateX(0)"}],{duration:400})}
+function launchConfetti(){
+ const canvas=document.getElementById("confetti-canvas"),ctx=canvas.getContext("2d");
+ canvas.width=canvas.parentElement.clientWidth;canvas.height=canvas.parentElement.clientHeight;
+ let p=[];const colors=["#6c5ce7","#00cec9","#ff7675","#f1c40f","#2ecc71","#fd79a8"];
+ for(let i=0;i<65;i++)p.push({x:canvas.width/2,y:canvas.height/2,vx:(Math.random()-.5)*14,vy:(Math.random()-.8)*14-4,c:colors[Math.floor(Math.random()*colors.length)],r:Math.random()*5+3});
+ function anim(){ctx.clearRect(0,0,canvas.width,canvas.height);let alive=false;p.forEach(x=>{x.x+=x.vx;x.y+=x.vy;x.vy+=.4;x.vx*=.97;if(x.y<canvas.height){alive=true;ctx.fillStyle=x.c;ctx.fillRect(x.x,x.y,x.r,x.r)}});if(alive)requestAnimationFrame(anim)}
+ anim();
+}
+window.addEventListener("keydown",e=>{
+ if(mode!=="vocab"||document.getElementById("vocabGame").classList.contains("hidden"))return;
+ if(e.key==="Backspace"){let i=vocabInput.map(x=>x!==null).lastIndexOf(true);if(i>=0){vocabInput[i]=null;renderVocab()}return}
+ if(e.key==="Enter"){submitVocab();return}
+ if(/^[a-zA-Z]$/.test(e.key)){
+  const t=vocabTiles.find(x=>x.char.toLowerCase()===e.key.toLowerCase()&&!vocabInput.some(y=>y&&y.id===x.id));
+  if(t){let i=vocabInput.indexOf(null);if(i>=0){vocabInput[i]=t;renderVocab()}}
+ }
+});
+</script>
+</body>
+</html>
